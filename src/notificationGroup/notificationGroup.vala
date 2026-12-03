@@ -249,9 +249,15 @@ namespace SwayNotificationCenter {
                 return;
             }
 
-            snapshot.push_opacity (animation_target.progress);
+            // Skip the opacity node at rest so GTK 4.24 backdrop-filter can blur
+            bool fade = animation_target.progress < 1.0;
+            if (fade) {
+                snapshot.push_opacity (animation_target.progress);
+            }
             base.snapshot (snapshot);
-            snapshot.pop ();
+            if (fade) {
+                snapshot.pop ();
+            }
         }
 
         private void update_state () {
