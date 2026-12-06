@@ -323,22 +323,32 @@ namespace SwayNotificationCenter {
                 // stdout:
                 string res = "";
                 IOChannel output = new IOChannel.unix_new (std_output);
-                output.add_watch (IOCondition.IN | IOCondition.HUP, (channel, condition) => {
-                    if (condition == IOCondition.HUP) {
+                uint watch_id = 0;
+                watch_id = output.add_watch (IOCondition.IN | IOCondition.HUP | IOCondition.ERR | IOCondition.NVAL, (channel, condition) => {
+                    if ((condition & IOCondition.IN) == 0) {
+                        watch_id = 0;
                         return false;
                     }
                     try {
-                        if (channel.read_line (out res, null, null) == IOStatus.NORMAL) {
+                        string? line = null;
+                        IOStatus status = channel.read_line (out line, null, null);
+                        if (status == IOStatus.NORMAL) {
+                            res = line ?? "";
                             debug ("Exec output:\n%s", res);
-                        } else {
-                            res = "";
+                            return true;
                         }
-                        return true;
+                        if (status == IOStatus.AGAIN) {
+                            return true;
+                        }
+                        watch_id = 0;
+                        return false;
                     } catch (IOChannelError e) {
                         warning ("stdout: IOChannelError: %s", e.message);
+                        watch_id = 0;
                         return false;
                     } catch (ConvertError e) {
                         warning ("stdout: ConvertError: %s", e.message);
+                        watch_id = 0;
                         return false;
                     }
                 });
@@ -347,6 +357,10 @@ namespace SwayNotificationCenter {
                 int end_status = 0;
                 ChildWatch.add (child_pid, (pid, status) => {
                     Process.close_pid (pid);
+                    if (watch_id != 0) {
+                        Source.remove (watch_id);
+                        watch_id = 0;
+                    }
                     GLib.FileUtils.close (std_output);
                     end_status = status;
                     execute_command.callback ();
