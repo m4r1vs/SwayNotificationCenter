@@ -919,6 +919,23 @@ namespace SwayNotificationCenter {
             }
         }
 
+        /**
+         * Maximum number of wrapped lines for notification summaries.
+         * <= 0: unlimited wrapping with no ellipsis
+         *    1: single-line ellipsized (legacy default)
+         *  > 1: wrap up to N lines with end ellipsis
+         */
+        private const int NOTIFICATION_SUMMARY_LINES_DEFAULT = 1;
+        private int _notification_summary_lines = NOTIFICATION_SUMMARY_LINES_DEFAULT;
+        public int notification_summary_lines {
+            get {
+                return _notification_summary_lines;
+            }
+            set {
+                _notification_summary_lines = value <= 0 ? -1 : value;
+            }
+        }
+
         /** Widgets to show in ControlCenter */
         public GenericArray<string> widgets {
             get;

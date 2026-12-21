@@ -118,6 +118,12 @@
       "default": 200,
       "minimum": 200
     },
+    "notification-summary-lines": {
+      "type": "integer",
+      "description": "Maximum number of wrapped lines for notification summaries. <= 0 for unlimited wrapping with no ellipsis, 1 for single-line ellipsized, > 1 for at most N wrapped lines with end ellipsis.",
+      "default": 1,
+      "minimum": -1
+    },
     "timeout": {
       "type": "integer",
       "description": "The notification timeout for notifications with normal priority",

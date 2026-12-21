@@ -88,12 +88,16 @@ template $SwayNotificationCenterNotification: Adw.Bin {
                   Box {
                     orientation: horizontal;
                     valign: center;
+                    spacing: 8;
 
                     Label summary {
                       justify: left;
                       ellipsize: end;
                       wrap: false;
+                      wrap-mode: word_char;
+                      natural-wrap-mode: word;
                       xalign: 0;
+                      yalign: 0;
                       hexpand: true;
 
                       styles [
@@ -105,6 +109,7 @@ template $SwayNotificationCenterNotification: Adw.Bin {
                       justify: left;
                       ellipsize: none;
                       valign: start;
+                      visible: false;
 
                       styles [
                         "time",

@@ -355,9 +355,25 @@ namespace SwayNotificationCenter {
             this.body.set_natural_wrap_mode (Gtk.NaturalWrapMode.WORD);
             this.body.set_ellipsize (Pango.EllipsizeMode.END);
 
-            this.summary.set_wrap (false);
+            this.summary.set_wrap_mode (Pango.WrapMode.WORD_CHAR);
+            this.summary.set_natural_wrap_mode (Gtk.NaturalWrapMode.WORD);
+            this.summary.set_yalign (0);
+            int summary_lines = ConfigModel.instance.notification_summary_lines;
+            if (summary_lines <= 0) {
+                this.summary.set_wrap (true);
+                this.summary.set_lines (-1);
+                this.summary.set_ellipsize (Pango.EllipsizeMode.NONE);
+            } else if (summary_lines == 1) {
+                this.summary.set_wrap (false);
+                this.summary.set_lines (1);
+                this.summary.set_ellipsize (Pango.EllipsizeMode.END);
+            } else {
+                this.summary.set_wrap (true);
+                this.summary.set_lines (summary_lines);
+                this.summary.set_ellipsize (Pango.EllipsizeMode.END);
+            }
             this.summary.set_text (param.summary ?? param.app_name);
-            this.summary.set_ellipsize (Pango.EllipsizeMode.END);
+            this.time.set_visible (this.time.get_text ().length > 0);
 
             close_button.set_transition_duration (this.transition_time);
 
@@ -780,6 +796,7 @@ namespace SwayNotificationCenter {
             } else {
                 this.time.set_text (get_iso8601_time ());
             }
+            this.time.set_visible (true);
         }
 
         private string get_relative_time () {
