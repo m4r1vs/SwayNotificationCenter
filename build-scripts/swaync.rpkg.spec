@@ -2,7 +2,7 @@
 %global alt_pkg_name swaync
 
 Name:       {{{ git_repo_name }}}
-Version:    0.12.6
+Version:    0.12.7
 Release:    1%{?dist}
 Summary:    Notification daemon with GTK GUI
 Provides:   desktop-notification-daemon
@@ -26,7 +26,6 @@ BuildRequires:  pkgconfig(gee-0.8) >= 0.20
 BuildRequires:  pkgconfig(bash-completion)
 BuildRequires:  pkgconfig(fish)
 BuildRequires:  pkgconfig(libpulse)
-BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  systemd-devel
 BuildRequires:  systemd
 BuildRequires:  sassc

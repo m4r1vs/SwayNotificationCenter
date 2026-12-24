@@ -88,8 +88,14 @@ swaync-client - Client executable
 *-C, --close-all*
 	Closes all notifications
 
+*--close [ID]*
+	Closes notification with given ID
+
 *-a, --action [ACTION_INDEX]*
 	Invokes the action [ACTION_INDEX] (or 0) of the latest notification
+
+*-ad, --action-default*
+	Invokes the default action of the latest notification
 
 *--action-id <ID> [ACTION_ID]*
 	Invokes [ACTION_ID] (defaults to *default*) on the notification with <ID>

@@ -35,6 +35,8 @@ interface CcDaemon : Object {
 
     public abstract void latest_invoke_action (uint32 action_index) throws DBusError, IOError;
 
+    public abstract void latest_invoke_default_action () throws DBusError, IOError;
+
     public abstract string get_notifications_json (bool include_history,
                                                    bool include_all,
                                                    uint32 limit,
@@ -93,8 +95,11 @@ private void print_help (string[] args) {
     print ("      \t --close-latest \t\t Closes latest notification\n");
     print ("      \t --close-id <ID> \t\t Closes notification with <ID>\n");
     print ("  -C, \t --close-all \t\t\t Closes all notifications\n");
+    print ("      \t --close [ID] \t\t\t Closes notification with given ID\n");
     print ("  -a, \t --action [ACTION_INDEX]\t " +
-           "Invokes the action [ACTION_INDEX] of the latest notification\n");
+           "Invokes the action [ACTION_INDEX] (or 0) of the latest notification\n");
+    print ("  -ad,\t --action-default \t\t " +
+           "Invokes the default action of the latest notification\n");
     print ("      \t --action-id <ID> [ACTION_ID]\t " +
            "Invokes [ACTION_ID] (default: \"default\") on notification <ID>\n");
     print ("  -sw, \t --skip-wait \t\t\t Doesn't wait when swaync hasn't been started\n");
@@ -195,7 +200,7 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                 if (args.length >= 2 && !args[1].has_prefix ("-")) {
                     uint64 parsed = 0;
                     if (!uint64.try_parse (args[1], out parsed) || parsed > uint32.MAX) {
-                        stderr.printf ("Invalid history limit: \"%s\"\n", args[1]);
+                        printerr ("Invalid history limit: \"%s\"\n", args[1]);
                         Process.exit (1);
                     }
                     used_args++;
@@ -208,14 +213,14 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                 break;
             case "--close-id":
                 if (args.length < 2) {
-                    stderr.printf ("Notification ID needed!\n");
+                    printerr ("Notification ID needed!\n");
                     Process.exit (1);
                 }
                 uint64 close_id = 0;
                 if (!uint64.try_parse (args[1], out close_id)
                     || close_id == 0
                     || close_id > uint32.MAX) {
-                    stderr.printf ("Invalid notification ID: \"%s\"\n", args[1]);
+                    printerr ("Invalid notification ID: \"%s\"\n", args[1]);
                     Process.exit (1);
                 }
                 used_args++;
@@ -230,6 +235,14 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
             case "--close-all":
             case "-C":
                 cc_daemon.close_all_notifications ();
+                break;
+            case "--close":
+                if (args.length < 2) {
+                    stderr.printf ("Notification ID needed!");
+                    Process.exit (1);
+                }
+                used_args++;
+                cc_daemon.close_notification ((uint32) int.parse (args[1]));
                 break;
             case "--toggle-panel":
             case "-t":
@@ -270,16 +283,20 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                 }
                 cc_daemon.latest_invoke_action ((uint32) action_index);
                 break;
+            case "--action-default":
+            case "-ad":
+                cc_daemon.latest_invoke_default_action ();
+                break;
             case "--action-id":
                 if (args.length < 2) {
-                    stderr.printf ("Notification ID needed!\n");
+                    printerr ("Notification ID needed!\n");
                     Process.exit (1);
                 }
                 uint64 act_noti_id = 0;
                 if (!uint64.try_parse (args[1], out act_noti_id)
                     || act_noti_id == 0
                     || act_noti_id > uint32.MAX) {
-                    stderr.printf ("Invalid notification ID: \"%s\"\n", args[1]);
+                    printerr ("Invalid notification ID: \"%s\"\n", args[1]);
                     Process.exit (1);
                 }
                 used_args++;
@@ -289,8 +306,8 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                     action_id = args[2];
                 }
                 if (!cc_daemon.invoke_notification_action_by_id ((uint32) act_noti_id, action_id)) {
-                    stderr.printf ("Could not invoke action \"%s\" on notification ID %u\n",
-                                   action_id, (uint32) act_noti_id);
+                    printerr ("Could not invoke action \"%s\" on notification ID %u\n",
+                              action_id, (uint32) act_noti_id);
                     Process.exit (1);
                 }
                 break;
@@ -305,7 +322,7 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
             case "--inhibitor-add":
             case "-Ia":
                 if (args.length < 2) {
-                    stderr.printf ("Application ID needed!");
+                    printerr ("Application ID needed!");
                     Process.exit (1);
                 }
                 used_args++;
@@ -313,12 +330,12 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                     print ("Added inhibitor: \"%s\"", args[1]);
                     break;
                 }
-                stderr.printf ("Inhibitor: \"%s\" already added!...", args[1]);
+                printerr ("Inhibitor: \"%s\" already added!...", args[1]);
                 break;
             case "--inhibitor-remove":
             case "-Ir":
                 if (args.length < 2) {
-                    stderr.printf ("Application ID needed!");
+                    printerr ("Application ID needed!");
                     Process.exit (1);
                 }
                 used_args++;
@@ -326,7 +343,7 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                     print ("Removed inhibitor: \"%s\"", args[1]);
                     break;
                 }
-                stderr.printf ("Inhibitor: \"%s\" does not exist!...", args[1]);
+                printerr ("Inhibitor: \"%s\" does not exist!...", args[1]);
                 break;
             case "inhibitors-clear":
             case "-Ic":
@@ -367,7 +384,7 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                 break;
             case "--change-cc-monitor":
                 if (args.length < 2) {
-                    stderr.printf ("Monitor connector name needed!");
+                    printerr ("Monitor connector name needed!");
                     Process.exit (1);
                 }
                 used_args++;
@@ -375,11 +392,11 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                     print ("Changed monitor to: \"%s\"", args[1]);
                     break;
                 }
-                stderr.printf ("Could not find monitor: \"%s\"!", args[1]);
+                printerr ("Could not find monitor: \"%s\"!", args[1]);
                 break;
             case "--change-noti-monitor":
                 if (args.length < 2) {
-                    stderr.printf ("Monitor connector name needed!");
+                    printerr ("Monitor connector name needed!");
                     Process.exit (1);
                 }
                 used_args++;
@@ -387,7 +404,7 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                     print ("Changed monitor to: \"%s\"", args[1]);
                     break;
                 }
-                stderr.printf ("Could not find monitor: \"%s\"!", args[1]);
+                printerr ("Could not find monitor: \"%s\"!", args[1]);
                 break;
             default:
                 printerr ("Unknown command: \"%s\"\n", args[0]);
@@ -395,7 +412,7 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                 break;
         }
     } catch (Error e) {
-        stderr.printf (e.message + "\n");
+        printerr (e.message + "\n");
         if (skip_wait) {
             Process.exit (1);
         }
@@ -407,7 +424,7 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
 }
 
 void print_connection_error () {
-    stderr.printf (
+    printerr (
         "Could not connect to CC service. Will wait for connection...\n");
 }
 
@@ -438,7 +455,7 @@ int try_connect (owned string[] args) {
         }
         // Should only be reached if the args only contains --skip-wait or -sw
         if (one_arg) {
-            stderr.printf ("Skipping wait, but with no action.");
+            printerr ("Skipping wait, but with no action.");
         }
         return 0;
     } catch (Error e) {
