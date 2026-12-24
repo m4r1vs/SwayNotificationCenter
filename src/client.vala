@@ -93,7 +93,6 @@ private void print_help (string[] args) {
         "      \t --hide-latest \t\t\t Hides latest notification. Still shown in Control Center\n");
     print ("      \t --hide-all \t\t\t Hides all notifications. Still shown in Control Center\n");
     print ("      \t --close-latest \t\t Closes latest notification\n");
-    print ("      \t --close-id <ID> \t\t Closes notification with <ID>\n");
     print ("  -C, \t --close-all \t\t\t Closes all notifications\n");
     print ("      \t --close [ID] \t\t\t Closes notification with given ID\n");
     print ("  -a, \t --action [ACTION_INDEX]\t " +
@@ -210,21 +209,6 @@ public int command_line (ref string[] args, bool skip_wait, bool include_all) {
                 break;
             case "--close-latest":
                 cc_daemon.hide_latest_notifications (true);
-                break;
-            case "--close-id":
-                if (args.length < 2) {
-                    printerr ("Notification ID needed!\n");
-                    Process.exit (1);
-                }
-                uint64 close_id = 0;
-                if (!uint64.try_parse (args[1], out close_id)
-                    || close_id == 0
-                    || close_id > uint32.MAX) {
-                    printerr ("Invalid notification ID: \"%s\"\n", args[1]);
-                    Process.exit (1);
-                }
-                used_args++;
-                cc_daemon.close_notification ((uint32) close_id);
                 break;
             case "--hide-latest":
                 cc_daemon.hide_latest_notifications (false);

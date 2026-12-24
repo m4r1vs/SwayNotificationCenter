@@ -82,9 +82,6 @@ swaync-client - Client executable
 *--close-latest*
 	Closes latest notification
 
-*--close-id <ID>*
-	Closes a specific notification by ID
-
 *-C, --close-all*
 	Closes all notifications
 
