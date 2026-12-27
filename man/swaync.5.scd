@@ -162,6 +162,12 @@ config file to be able to detect config errors
 	description: Cut the images of notifications, but not their icons, into the ++
 		shape that is the background of ".image-mask" in CSS
 
+*notification-group-count* ++
+	type: bool ++
+	default: false ++
+	description: Show how many notifications a group has ++
+		(css class: notification-group-count, on a collapsed group also badge)
+
 *hide-on-clear* ++
 	type: bool ++
 	default: false ++

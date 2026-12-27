@@ -27,6 +27,8 @@ namespace SwayNotificationCenter {
         private Gtk.Revealer revealer = new Gtk.Revealer ();
         private Gtk.Image app_icon;
         private Gtk.Label app_label;
+        private Gtk.Label ?badge = null;
+        private Gtk.Label ?header_count = null;
 
         private Gtk.EventControllerMotion motion_controller;
         private Gtk.GestureClick gesture;
@@ -127,6 +129,22 @@ namespace SwayNotificationCenter {
             app_label.add_css_class ("title-1");
             app_label.add_css_class ("notification-group-header");
             start_box.append (app_label);
+
+            if (ConfigModel.instance.notification_group_count) {
+                // In the header of the expanded group, and on top of the collapsed one
+                header_count = new Gtk.Label ("");
+                header_count.set_valign (Gtk.Align.CENTER);
+                header_count.add_css_class ("notification-group-count");
+                start_box.append (header_count);
+
+                badge = new Gtk.Label ("");
+                badge.set_halign (Gtk.Align.START);
+                badge.set_valign (Gtk.Align.START);
+                badge.set_can_target (false);
+                badge.add_css_class ("notification-group-count");
+                badge.add_css_class ("badge");
+                overlay.add_overlay (badge);
+            }
 
             controls_box.prepend (start_box);
             controls_box.append (end_box);
@@ -271,6 +289,13 @@ namespace SwayNotificationCenter {
 
             group.set_sensitive (!dismissed &&
                                  (state < NotificationGroupState.MANY || group.is_expanded));
+
+            if (badge != null) {
+                string count = group.n_children.to_string ();
+                badge.set_text (count);
+                badge.set_visible (state == NotificationGroupState.MANY && !group.is_expanded);
+                header_count.set_text (count);
+            }
 
             // Set CSS classes
             const string STYLE_CLASS_URGENT = "critical";

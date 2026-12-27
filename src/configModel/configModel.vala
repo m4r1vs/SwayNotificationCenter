@@ -908,6 +908,9 @@ namespace SwayNotificationCenter {
          */
         public bool notification_image_mask { get; set; default = false; }
 
+        /** Show how many notifications a group has */
+        public bool notification_group_count { get; set; default = false; }
+
         /** Widgets to show in ControlCenter */
         public GenericArray<string> widgets {
             get;
