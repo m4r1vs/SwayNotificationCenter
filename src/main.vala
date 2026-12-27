@@ -275,6 +275,7 @@ namespace SwayNotificationCenter {
             typeof (AnimatedList).ensure ();
             typeof (AnimatedListItem).ensure ();
             typeof (ImageMask).ensure ();
+            typeof (WavyProgress).ensure ();
             typeof (Underlay).ensure ();
 
             ConfigModel.init (config_path);

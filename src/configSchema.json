@@ -139,6 +139,11 @@
       "description": "Use springs that overshoot a little instead of easing curves for new notifications and groups",
       "default": false
     },
+    "wavy-progress": {
+      "type": "boolean",
+      "description": "Draw the progress of a notification as the wavy indicator of Material 3",
+      "default": false
+    },
     "short-timestamps": {
       "type": "boolean",
       "description": "Shorten relative timestamps, e.g. \"26m\" instead of \"26 mins ago\"",

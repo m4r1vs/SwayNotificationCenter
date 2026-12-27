@@ -917,6 +917,9 @@ namespace SwayNotificationCenter {
         /** Shorten relative timestamps, e.g. "26m" instead of "26 mins ago" */
         public bool short_timestamps { get; set; default = false; }
 
+        /** Draw the progress of a notification as the wavy indicator of Material 3 */
+        public bool wavy_progress { get; set; default = false; }
+
         /** Widgets to show in ControlCenter */
         public GenericArray<string> widgets {
             get;

@@ -179,6 +179,12 @@ config file to be able to detect config errors
 	description: Show how many notifications a group has ++
 		(css class: notification-group-count, on a collapsed group also badge)
 
+*wavy-progress* ++
+	type: bool ++
+	default: false ++
+	description: Draw the progress of a notification as the wavy indicator of ++
+		Material 3 (css nodes: wavyprogress, wavyprogress .track)
+
 *hide-on-clear* ++
 	type: bool ++
 	default: false ++

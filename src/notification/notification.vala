@@ -24,6 +24,8 @@ namespace SwayNotificationCenter {
 
         [GtkChild]
         unowned Gtk.ProgressBar progress_bar;
+        [GtkChild]
+        unowned WavyProgress wavy_progress;
 
         [GtkChild]
         unowned IterBox base_box;
@@ -402,8 +404,12 @@ namespace SwayNotificationCenter {
                     break;
             }
 
-            if (this.progress_bar.visible = param.has_synch) {
+            bool wavy = ConfigModel.instance.wavy_progress;
+            if (this.progress_bar.visible = param.has_synch && !wavy) {
                 this.progress_bar.set_fraction (param.value * 0.01);
+            }
+            if (this.wavy_progress.visible = param.has_synch && wavy) {
+                this.wavy_progress.set_value (param.value * 0.01);
             }
 
             set_body ();

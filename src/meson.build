@@ -73,6 +73,7 @@ app_sources = [
   'notification/notification.vala',
   'notificationCloseButton/notificationCloseButton.vala',
   'imageMask/imageMask.vala',
+  'wavyProgress/wavyProgress.vala',
   'notificationGroup/notificationGroup.vala',
   'notificationGroup/expandableGroup.vala',
   'controlCenter/controlCenter.vala',
