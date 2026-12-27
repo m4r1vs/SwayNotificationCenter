@@ -156,6 +156,12 @@ config file to be able to detect config errors
 	default: 200 ++
 	description: The notification animation duration. 0 to disable
 
+*notification-image-mask* ++
+	type: bool ++
+	default: false ++
+	description: Cut the images of notifications, but not their icons, into the ++
+		shape that is the background of ".image-mask" in CSS
+
 *hide-on-clear* ++
 	type: bool ++
 	default: false ++

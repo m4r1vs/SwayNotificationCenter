@@ -274,6 +274,7 @@ namespace SwayNotificationCenter {
             // Register custom Widgets so that they can be used in .ui template files
             typeof (AnimatedList).ensure ();
             typeof (AnimatedListItem).ensure ();
+            typeof (ImageMask).ensure ();
             typeof (Underlay).ensure ();
 
             ConfigModel.init (config_path);

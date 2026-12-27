@@ -38,6 +38,8 @@ namespace SwayNotificationCenter {
         [GtkChild]
         unowned Gtk.Label body;
         [GtkChild]
+        unowned ImageMask image_mask;
+        [GtkChild]
         unowned Gtk.Image img;
         [GtkChild]
         unowned Gtk.Image img_app_icon;
@@ -236,6 +238,9 @@ namespace SwayNotificationCenter {
             });
 
             this.transition_time = ConfigModel.instance.transition_time;
+
+            img.bind_property ("visible", image_mask, "visible",
+                               BindingFlags.SYNC_CREATE, null, null);
 
             ///
             /// Signals
@@ -981,6 +986,7 @@ namespace SwayNotificationCenter {
 
             bool is_photo = img.storage_type == Gtk.ImageType.PAINTABLE;
             set_css_class ("photo", is_photo);
+            image_mask.masked = is_photo && ConfigModel.instance.notification_image_mask;
 
             if (img.storage_type == Gtk.ImageType.EMPTY) {
                 // Get the app icon

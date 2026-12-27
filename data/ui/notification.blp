@@ -53,13 +53,15 @@ template $SwayNotificationCenterNotification: Adw.Bin {
                   halign: center;
                   valign: center;
 
-                  child: Image img {
-                    valign: center;
-                    overflow: hidden;
+                  child: $SwayNotificationCenterImageMask image_mask {
+                    Image img {
+                      valign: center;
+                      overflow: hidden;
 
-                    styles [
-                      "image",
-                    ]
+                      styles [
+                        "image",
+                      ]
+                    }
                   };
 
                   [overlay]

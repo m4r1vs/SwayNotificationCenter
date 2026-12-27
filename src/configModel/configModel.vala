@@ -902,6 +902,12 @@ namespace SwayNotificationCenter {
             }
         }
 
+        /**
+         * Cut the images of notifications, but not their icons, into the
+         * shape that is the background of ".image-mask" in CSS
+         */
+        public bool notification_image_mask { get; set; default = false; }
+
         /** Widgets to show in ControlCenter */
         public GenericArray<string> widgets {
             get;

@@ -124,6 +124,11 @@
       "default": 1,
       "minimum": -1
     },
+    "notification-image-mask": {
+      "type": "boolean",
+      "description": "Cut the images of notifications, but not their icons, into the shape that is the background of \".image-mask\" in CSS",
+      "default": false
+    },
     "timeout": {
       "type": "integer",
       "description": "The notification timeout for notifications with normal priority",

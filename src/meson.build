@@ -72,6 +72,7 @@ app_sources = [
   'dismissableWidget/dismissableWidget.vala',
   'notification/notification.vala',
   'notificationCloseButton/notificationCloseButton.vala',
+  'imageMask/imageMask.vala',
   'notificationGroup/notificationGroup.vala',
   'notificationGroup/expandableGroup.vala',
   'controlCenter/controlCenter.vala',
