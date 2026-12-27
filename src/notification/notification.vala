@@ -825,6 +825,12 @@ namespace SwayNotificationCenter {
             double secs = diff / 60;
             double hours = secs / 60;
             double days = hours / 24;
+            if (secs >= 1 && ConfigModel.instance.short_timestamps) {
+                if (hours < 1) {
+                    return "%dm".printf ((int) secs);
+                }
+                return hours < 24 ? "%dh".printf ((int) hours) : "%dd".printf ((int) days);
+            }
             if (secs < 1) {
                 value = "Now";
             } else if (secs >= 1 && hours < 1) {

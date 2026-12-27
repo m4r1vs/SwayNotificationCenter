@@ -162,6 +162,11 @@ config file to be able to detect config errors
 	description: Use springs that overshoot a little instead of easing curves ++
 		for new notifications and groups
 
+*short-timestamps* ++
+	type: bool ++
+	default: false ++
+	description: Shorten relative timestamps, e.g. "26m" instead of "26 mins ago"
+
 *notification-image-mask* ++
 	type: bool ++
 	default: false ++

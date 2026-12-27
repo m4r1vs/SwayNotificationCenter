@@ -914,6 +914,9 @@ namespace SwayNotificationCenter {
         /** Use springs that overshoot a little instead of easing curves */
         public bool spring_animations { get; set; default = false; }
 
+        /** Shorten relative timestamps, e.g. "26m" instead of "26 mins ago" */
+        public bool short_timestamps { get; set; default = false; }
+
         /** Widgets to show in ControlCenter */
         public GenericArray<string> widgets {
             get;

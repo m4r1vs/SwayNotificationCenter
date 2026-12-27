@@ -139,6 +139,11 @@
       "description": "Use springs that overshoot a little instead of easing curves for new notifications and groups",
       "default": false
     },
+    "short-timestamps": {
+      "type": "boolean",
+      "description": "Shorten relative timestamps, e.g. \"26m\" instead of \"26 mins ago\"",
+      "default": false
+    },
     "timeout": {
       "type": "integer",
       "description": "The notification timeout for notifications with normal priority",
