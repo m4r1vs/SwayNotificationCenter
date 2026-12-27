@@ -46,6 +46,7 @@ namespace SwayNotificationCenter {
                                   Gtk.Viewport viewport) {
             this.name_id = name_id;
             add_css_class ("notification-group");
+            Functions.add_app_classes (this, name_id);
 
             // Remove Animation
             animation_target = new AnimationValueTarget (1.0f, animation_value_changed);

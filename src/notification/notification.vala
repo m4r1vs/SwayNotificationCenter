@@ -133,6 +133,7 @@ namespace SwayNotificationCenter {
                                      NotificationType notification_type) {
             Object (notification_type: notification_type);
             this.param = param;
+            Functions.add_app_classes (this, param.name_id);
             build_noti ();
         }
 
@@ -150,6 +151,7 @@ namespace SwayNotificationCenter {
                     number_of_body_lines: 5
             );
             this.param = param;
+            Functions.add_app_classes (this, param.name_id);
             build_noti ();
         }
 
@@ -640,6 +642,14 @@ namespace SwayNotificationCenter {
             }
         }
 
+        private void set_css_class (string name, bool state) {
+            if (state) {
+                add_css_class (name);
+            } else {
+                remove_css_class (name);
+            }
+        }
+
         private void set_inline_reply () {
             // Reset state
             has_inline_reply = false;
@@ -898,6 +908,8 @@ namespace SwayNotificationCenter {
         }
 
         private void set_icon () {
+            // Also while the image loads, as that uses the size it has in CSS
+            set_css_class ("photo", true);
             img.clear ();
             img.set_visible (true);
             img_app_icon.clear ();
@@ -966,6 +978,9 @@ namespace SwayNotificationCenter {
             } else if (param.icon_data.is_initialized) {
                 Functions.set_image_data (param.icon_data, img);
             }
+
+            bool is_photo = img.storage_type == Gtk.ImageType.PAINTABLE;
+            set_css_class ("photo", is_photo);
 
             if (img.storage_type == Gtk.ImageType.EMPTY) {
                 // Get the app icon

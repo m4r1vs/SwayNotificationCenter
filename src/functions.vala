@@ -28,6 +28,19 @@ namespace SwayNotificationCenter {
             return uri;
         }
 
+        private const uint N_APP_SHAPES = 8;
+
+        /**
+         * Lets CSS give each app its own look. Adds "app-<name>", and one of
+         * "shape-0" to "shape-7", which is always the same for an app.
+         */
+        public static void add_app_classes (Gtk.Widget widget, string name_id) {
+            string name = name_id.down ();
+            widget.add_css_class ("shape-%u".printf (str_hash (name) % N_APP_SHAPES));
+            name.canon (CharacterSet.a_2_z + CharacterSet.DIGITS, '-');
+            widget.add_css_class ("app-" + name);
+        }
+
         public static void set_image_uri (owned string uri,
                                           Gtk.Image img,
                                           bool file_exists,
