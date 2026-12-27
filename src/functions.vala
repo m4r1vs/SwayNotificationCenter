@@ -28,6 +28,32 @@ namespace SwayNotificationCenter {
             return uri;
         }
 
+        /**
+         * Cuts the text after so many lines of the width. The `lines` of a label are
+         * a limit for each paragraph, so one with many paragraphs has no limit.
+         */
+        public static string limit_lines (Gtk.Label label,
+                                          string text,
+                                          Pango.AttrList ?attributes,
+                                          int lines,
+                                          int width) {
+            if (lines <= 0 || !text.contains ("\n")) {
+                return text;
+            }
+            Pango.Layout layout = label.create_pango_layout (text);
+            layout.set_width (width * Pango.SCALE);
+            layout.set_wrap (Pango.WrapMode.WORD_CHAR);
+            if (layout.get_line_count () <= lines) {
+                return text;
+            }
+            unowned Pango.LayoutLine last = layout.get_line_readonly (lines - 1);
+            string start = text.substring (0, last.start_index + last.length).chomp ();
+            if (attributes != null) {
+                attributes.update (start.length, text.length - start.length, "…".length);
+            }
+            return start + "…";
+        }
+
         private const uint N_APP_SHAPES = 8;
 
         /**

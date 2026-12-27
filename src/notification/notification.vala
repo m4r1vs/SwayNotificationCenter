@@ -106,6 +106,9 @@ namespace SwayNotificationCenter {
 
         public int transition_time { get; construct; }
 
+        /** All of it, while the label only has as much as it shows */
+        private string body_text = "";
+
         public int number_of_body_lines { get; construct; default = 10; }
 
         public bool has_inline_reply { get; private set; default = false; }
@@ -387,7 +390,9 @@ namespace SwayNotificationCenter {
                 this.summary.set_lines (summary_lines);
                 this.summary.set_ellipsize (Pango.EllipsizeMode.END);
             }
-            this.summary.set_text (param.summary ?? param.app_name);
+            string title = (param.summary ?? param.app_name ?? "").strip ();
+            this.summary.set_text (
+                Functions.limit_lines (summary, title, null, summary_lines, get_text_width ()));
             this.time.set_visible (this.time.get_text ().length > 0);
 
             close_button.set_transition_duration (this.transition_time);
@@ -497,9 +502,11 @@ namespace SwayNotificationCenter {
                 }
             }
 
+            text = text.strip ();
+
             // Markup
+            Pango.AttrList ?attr = null;
             try {
-                Pango.AttrList ?attr = null;
                 string ?buf = null;
                 try {
                     // Try parsing without any hacks
@@ -523,18 +530,29 @@ namespace SwayNotificationCenter {
                     Pango.parse_markup (escaped, -1, 0, out attr, out buf, null);
                 }
 
-                this.body.set_text (buf);
-                if (attr != null) {
-                    this.body.set_attributes (attr);
-                }
+                body_text = buf;
             } catch (Error e) {
                 warning ("Could not parse Pango markup %s: %s",
                          text, e.message);
                 // Sets the original text
-                this.body.set_text (text);
+                body_text = text;
+                attr = null;
             }
 
-            this.body.set_visible (this.body.get_text ().length > 0);
+            this.body.set_text (
+                Functions.limit_lines (body, body_text, attr, body.lines, get_text_width ()));
+            this.body.set_attributes (attr);
+            this.body.set_visible (body_text.length > 0);
+        }
+
+        /**
+         * An estimate, as the real width is not known before it is shown. Rather too
+         * large, so that nothing is cut which has room.
+         */
+        private int get_text_width () {
+            return (notification_type == NotificationType.FLOATING
+                ? ConfigModel.instance.notification_window_width
+                : ConfigModel.instance.control_center_width) * 7 / 8;
         }
 
         /** Returns the first code found, else null */
@@ -542,7 +560,7 @@ namespace SwayNotificationCenter {
             if (!ConfigModel.instance.notification_2fa_action) {
                 return null;
             }
-            string body = this.body.get_text ().strip ();
+            string body = body_text.strip ();
             if (body.length == 0) {
                 return null;
             }
