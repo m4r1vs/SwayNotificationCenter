@@ -432,6 +432,17 @@ config file to be able to detect config errors
 					optional: true ++
 					default: "Clear All" ++
 					description: "Clear All" button text ++
+				dnd-button: ++
+					type: bool ++
+					optional: true ++
+					default: false ++
+					description: Whether to display a button that toggles Do Not ++
+					Disturb (css class: control-center-dnd-button) ++
+				dnd-button-text: ++
+					type: string ++
+					optional: true ++
+					default: "Do Not Disturb" ++
+					description: Do Not Disturb button text ++
 			description: The notification visibility state. ++
 		*dnd*++
 			type: object ++

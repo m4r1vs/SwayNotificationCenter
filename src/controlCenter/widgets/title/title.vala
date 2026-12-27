@@ -8,11 +8,14 @@ namespace SwayNotificationCenter.Widgets {
 
         Gtk.Label title_widget;
         Gtk.Button clear_all_button;
+        Gtk.ToggleButton dnd_button;
 
         // Default config values
         string title = "Notifications";
         bool has_clear_all_button = true;
         string button_text = "Clear All";
+        bool has_dnd_button = false;
+        string dnd_button_text = "Do Not Disturb";
 
         public Title (string suffix) {
             base (suffix);
@@ -36,12 +39,34 @@ namespace SwayNotificationCenter.Widgets {
                 if (button_text != null) {
                     this.button_text = button_text;
                 }
+                // Get has dnd-button
+                bool found_dnd;
+                bool ?has_dnd_button = get_prop<bool> (config, "dnd-button", out found_dnd);
+                if (found_dnd) {
+                    this.has_dnd_button = has_dnd_button;
+                }
+                // Get dnd button text
+                string ?dnd_button_text = get_prop<string> (config, "dnd-button-text");
+                if (dnd_button_text != null) {
+                    this.dnd_button_text = dnd_button_text;
+                }
             }
 
             title_widget = new Gtk.Label (title);
             title_widget.set_hexpand (true);
             title_widget.set_halign (Gtk.Align.START);
             append (title_widget);
+
+            if (has_dnd_button) {
+                dnd_button = new Gtk.ToggleButton.with_label (dnd_button_text);
+                noti_daemon.bind_property ("dnd", dnd_button, "active",
+                                           BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL,
+                                           null, null);
+                dnd_button.set_can_focus (false);
+                dnd_button.valign = Gtk.Align.CENTER;
+                dnd_button.add_css_class ("control-center-dnd-button");
+                append (dnd_button);
+            }
 
             if (has_clear_all_button) {
                 clear_all_button = new Gtk.Button.with_label (button_text);

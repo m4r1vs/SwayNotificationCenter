@@ -547,6 +547,16 @@
           "type": "string",
           "description": "\"Clear All\" button text",
           "default": "Clear All"
+        },
+        "dnd-button": {
+          "type": "boolean",
+          "description": "Whether to display a button that toggles Do Not Disturb",
+          "default": false
+        },
+        "dnd-button-text": {
+          "type": "string",
+          "description": "Do Not Disturb button text",
+          "default": "Do Not Disturb"
         }
       }
     },
