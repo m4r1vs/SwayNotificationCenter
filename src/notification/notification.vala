@@ -989,6 +989,7 @@ namespace SwayNotificationCenter {
                     img_app_icon.set_from_gicon (app_icon_name);
                 }
             }
+            img_app_icon.set_visible (img_app_icon.storage_type != Gtk.ImageType.EMPTY);
         }
 
         public void add_notification_timeout () {
