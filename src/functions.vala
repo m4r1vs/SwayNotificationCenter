@@ -47,7 +47,8 @@ namespace SwayNotificationCenter {
 
                     Gdk.Pixbuf pixbuf = new Gdk.Pixbuf.from_file_at_size (
                         Uri.unescape_string (uri),
-                        natural_size.width, natural_size.height);
+                        natural_size.width * img.scale_factor,
+                        natural_size.height * img.scale_factor);
 
                     Gdk.Texture texture = Gdk.Texture.for_pixbuf (pixbuf);
                     img.set_from_paintable (texture);
@@ -79,8 +80,8 @@ namespace SwayNotificationCenter {
                                                                   data.height,
                                                                   data.rowstride,
                                                                   null);
-            Gdk.Pixbuf scaled = pixbuf.scale_simple (natural_size.width,
-                                                     natural_size.height,
+            Gdk.Pixbuf scaled = pixbuf.scale_simple (natural_size.width * img.scale_factor,
+                                                     natural_size.height * img.scale_factor,
                                                      Gdk.InterpType.BILINEAR);
 
             Gdk.Texture texture = Gdk.Texture.for_pixbuf (scaled);
