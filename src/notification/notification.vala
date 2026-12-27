@@ -479,8 +479,12 @@ namespace SwayNotificationCenter {
                             body_image.set_paintable (texture);
                             body_image.set_can_shrink (true);
                             body_image.set_content_fit (Gtk.ContentFit.SCALE_DOWN);
-                            body_image.width_request = notification_body_image_width;
-                            body_image.height_request = notification_body_image_height;
+                            // As large as the image is shown, so that CSS can round its corners
+                            double scale = double.min (1, double.min (
+                                (double) notification_body_image_width / texture.width,
+                                (double) notification_body_image_height / texture.height));
+                            body_image.width_request = (int) Math.round (texture.width * scale);
+                            body_image.height_request = (int) Math.round (texture.height * scale);
                             // Fixes the Picture taking up too much space:
                             // https://gitlab.gnome.org/GNOME/gtk/-/issues/7092
                             Gtk.LayoutManager layout = new Gtk.CenterLayout ();
