@@ -182,15 +182,31 @@ template $SwayNotificationCenterNotification: Adw.Bin {
               "hc-enrichment",
             ]
 
-            Label hc_context_label {
-              wrap: true;
-              wrap-mode: word_char;
-              xalign: 0;
+            Box hc_context_box {
+              spacing: 4;
               visible: false;
 
-              styles [
-                "hc-context-note",
-              ]
+              Label {
+                label: "✦";
+                valign: baseline;
+
+                styles [
+                  "hc-context-note",
+                  "hc-context-icon",
+                ]
+              }
+
+              Label hc_context_label {
+                wrap: true;
+                wrap-mode: word_char;
+                xalign: 0;
+                hexpand: true;
+                valign: baseline;
+
+                styles [
+                  "hc-context-note",
+                ]
+              }
             }
 
             Entry hc_draft_entry {

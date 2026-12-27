@@ -60,6 +60,8 @@ namespace SwayNotificationCenter {
         [GtkChild]
         unowned Gtk.Box hc_enrichment_box;
         [GtkChild]
+        unowned Gtk.Box hc_context_box;
+        [GtkChild]
         unowned Gtk.Label hc_context_label;
         [GtkChild]
         unowned Gtk.Entry hc_draft_entry;
@@ -709,7 +711,7 @@ namespace SwayNotificationCenter {
             hc_copy_button.set_label ("Copy");
             has_hc_draft_entry = false;
             hc_enrichment_box.hide ();
-            hc_context_label.hide ();
+            hc_context_box.hide ();
             hc_draft_entry.hide ();
             hc_actions_box.hide ();
             hc_copy_open_button.hide ();
@@ -733,8 +735,8 @@ namespace SwayNotificationCenter {
             }
 
             if (has_context) {
-                hc_context_label.set_text ("✦ " + context_note);
-                hc_context_label.show ();
+                hc_context_label.set_text (context_note);
+                hc_context_box.show ();
             }
 
             if (has_draft) {
