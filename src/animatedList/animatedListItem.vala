@@ -35,7 +35,7 @@ public class AnimatedListItem : Gtk.Widget {
     public bool animation_child_fade { get; construct set; }
     public bool destroying { get; private set; default = false; }
 
-    private Adw.TimedAnimation animation;
+    private Adw.Animation animation;
     private double animation_value = 1.0;
     private ulong animation_done_cb_id = 0;
     private unowned SourceFunc ?removed_cb = null;
@@ -56,10 +56,8 @@ public class AnimatedListItem : Gtk.Widget {
         );
 
         Adw.CallbackAnimationTarget target = new Adw.CallbackAnimationTarget (set_animation_value);
-        animation = new Adw.TimedAnimation (this, 0.0, 1.0, animation_duration, target);
-        bind_property ("animation-easing",
-                       animation, "easing",
-                       BindingFlags.SYNC_CREATE, null, null);
+        animation = SwayNotificationCenter.Functions.new_animation (
+            this, animation_duration, animation_easing, target);
     }
 
     public override void dispose () {
@@ -82,7 +80,7 @@ public class AnimatedListItem : Gtk.Widget {
             return;
         }
 
-        if (animation_value >= 1) {
+        if (animation_value == 1) {
             child.allocate (width, height, baseline, null);
         } else if (animation_value < 0) {
             return;
@@ -90,7 +88,7 @@ public class AnimatedListItem : Gtk.Widget {
 
         int child_width = width;
         int child_height = height;
-        if (animation_value < 1.0) {
+        if (animation_value != 1.0) {
             int min, nat;
             child.measure (Gtk.Orientation.VERTICAL, width,
                            out min, out nat, null, null);
@@ -100,7 +98,7 @@ public class AnimatedListItem : Gtk.Widget {
                 child_height = min;
             } else {
                 double d = Math.floor (height / animation_value);
-                child_height = int.min ((int) d, int.MAX);
+                child_height = int.max ((int) d, min);
             }
         }
 
@@ -222,12 +220,7 @@ public class AnimatedListItem : Gtk.Widget {
         if (get_mapped () && transition) {
             set_animation_done_cb (added_finished_cb);
             added_cb = added.callback;
-            animation.value_from
-                = animation.state == Adw.AnimationState.PLAYING
-                    ? animation_value : 0.0;
-            animation.value_from = animation.value;
-            animation.value_to = 1.0;
-            animation.play ();
+            SwayNotificationCenter.Functions.play_animation (animation, animation.value, 1.0);
             yield;
         } else {
             set_animation_value (1.0);
@@ -258,12 +251,10 @@ public class AnimatedListItem : Gtk.Widget {
         if (get_mapped () && transition) {
             set_animation_done_cb (removed_finised_cb);
             removed_cb = removed.callback;
-            animation.value_from
-                = animation.state == Adw.AnimationState.PLAYING
-                    ? animation_value : 1.0;
-            animation.value_to = 0.0;
+            double from = animation.state == Adw.AnimationState.PLAYING
+                ? animation_value : 1.0;
             destroying = true;
-            animation.play ();
+            SwayNotificationCenter.Functions.play_animation (animation, from, 0.0);
             yield;
         } else {
             set_animation_value (0.0);

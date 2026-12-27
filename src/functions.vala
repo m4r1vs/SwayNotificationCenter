@@ -41,6 +41,35 @@ namespace SwayNotificationCenter {
             widget.add_css_class ("app-" + name);
         }
 
+        /** A spring, which has its own duration, if the config asks for it */
+        public static Adw.Animation new_animation (Gtk.Widget widget,
+                                                   uint duration,
+                                                   Adw.Easing easing,
+                                                   Adw.AnimationTarget target) {
+            if (ConfigModel.instance.spring_animations) {
+                return new Adw.SpringAnimation (
+                    widget, 0.0, 1.0, new Adw.SpringParams (0.8, 1, 380), target);
+            }
+            var timed = new Adw.TimedAnimation (widget, 0.0, 1.0, duration, target);
+            timed.set_easing (easing);
+            return timed;
+        }
+
+        public static void play_animation (Adw.Animation animation, double from, double to) {
+            if (animation is Adw.SpringAnimation) {
+                unowned Adw.SpringAnimation spring = (Adw.SpringAnimation) animation;
+                spring.value_from = from;
+                spring.value_to = to;
+                // There is nothing below zero to bounce to
+                spring.clamp = to == 0;
+            } else {
+                unowned Adw.TimedAnimation timed = (Adw.TimedAnimation) animation;
+                timed.value_from = from;
+                timed.value_to = to;
+            }
+            animation.play ();
+        }
+
         public static void set_image_uri (owned string uri,
                                           Gtk.Image img,
                                           bool file_exists,

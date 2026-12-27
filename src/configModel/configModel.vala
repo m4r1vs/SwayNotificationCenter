@@ -911,6 +911,9 @@ namespace SwayNotificationCenter {
         /** Show how many notifications a group has */
         public bool notification_group_count { get; set; default = false; }
 
+        /** Use springs that overshoot a little instead of easing curves */
+        public bool spring_animations { get; set; default = false; }
+
         /** Widgets to show in ControlCenter */
         public GenericArray<string> widgets {
             get;

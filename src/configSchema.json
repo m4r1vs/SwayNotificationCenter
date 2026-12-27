@@ -134,6 +134,11 @@
       "description": "Show how many notifications a group has",
       "default": false
     },
+    "spring-animations": {
+      "type": "boolean",
+      "description": "Use springs that overshoot a little instead of easing curves for new notifications and groups",
+      "default": false
+    },
     "timeout": {
       "type": "integer",
       "description": "The notification timeout for notifications with normal priority",

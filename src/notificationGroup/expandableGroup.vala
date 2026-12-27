@@ -12,7 +12,7 @@ namespace SwayNotificationCenter {
             }
         }
         private AnimationValueTarget animation_target;
-        private Adw.TimedAnimation animation;
+        private Adw.Animation animation;
 
         public uint n_children { get; private set; }
         public List<unowned Gtk.Widget> visible_widgets = new List<unowned Gtk.Widget> ();
@@ -32,10 +32,9 @@ namespace SwayNotificationCenter {
             base.set_can_focus (true);
 
             animation_target = new AnimationValueTarget (1.0f, animation_value_cb);
-            animation = new Adw.TimedAnimation (this, 1.0, 0.0,
-                                                animation_duration,
-                                                animation_target.get_animation_target ());
-            animation.set_easing (Adw.Easing.EASE_IN_OUT_CUBIC);
+            animation = Functions.new_animation (this, animation_duration,
+                                                 Adw.Easing.EASE_IN_OUT_CUBIC,
+                                                 animation_target.get_animation_target ());
             animation.done.connect (animation_done_cb);
 
             set_expanded (false);
@@ -247,8 +246,10 @@ namespace SwayNotificationCenter {
 
                 // Expand or shrink stacked notifications to the expected height
                 // (the most recent notification when collapsed)
-                int child_height = (int) Adw.lerp (target_alloc.height, child_allocation.height,
-                                                   animation_progress);
+                // Rounded and without overshoot, as less than that is too small for the child
+                int child_height = (int) Math.round (
+                    Adw.lerp (target_alloc.height, child_allocation.height,
+                              double.min (animation_progress, 1)));
 
                 //
                 // Cull non-visible widgets
@@ -403,10 +404,9 @@ namespace SwayNotificationCenter {
         }
 
         void animate (double to) {
-            animation.set_value_from (animation_progress);
-            animation.set_value_to (to);
+            double from = animation_progress;
             animation.reset ();
-            animation.play ();
+            Functions.play_animation (animation, from, to);
         }
     }
 }

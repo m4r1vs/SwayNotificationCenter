@@ -156,6 +156,12 @@ config file to be able to detect config errors
 	default: 200 ++
 	description: The notification animation duration. 0 to disable
 
+*spring-animations* ++
+	type: bool ++
+	default: false ++
+	description: Use springs that overshoot a little instead of easing curves ++
+		for new notifications and groups
+
 *notification-image-mask* ++
 	type: bool ++
 	default: false ++
