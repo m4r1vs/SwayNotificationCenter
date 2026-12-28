@@ -37,6 +37,18 @@ public class Underlay : Gtk.Widget {
      * Overrides
      */
 
+    public override void dispose () {
+        // GTK leaks children that are still there
+        _child = null;
+        _underlay_child = null;
+        for (unowned Gtk.Widget ?widget = get_first_child ();
+             widget != null;
+             widget = get_first_child ()) {
+            widget.unparent ();
+        }
+        base.dispose ();
+    }
+
     protected override Gtk.SizeRequestMode get_request_mode () {
         return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH;
     }
@@ -68,6 +80,8 @@ public class Underlay : Gtk.Widget {
         }
 
         if (underlay_child != null && underlay_child.should_layout ()) {
+            // Its size does not matter, but GTK wants every child to be measured
+            underlay_child.measure (Gtk.Orientation.HORIZONTAL, -1, null, null, null, null);
             underlay_child.allocate (width, height, baseline, null);
         }
     }
