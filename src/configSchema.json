@@ -129,6 +129,16 @@
       "description": "Cut the images of notifications, but not their icons, into the shape that is the background of \".image-mask\" in CSS",
       "default": false
     },
+    "notification-image-color": {
+      "type": "boolean",
+      "description": "Set the CSS variable \"--image-color\" of notifications with an image (css class: photo) to the main color of it",
+      "default": false
+    },
+    "notification-image-backdrop": {
+      "type": "boolean",
+      "description": "Also show the image of notifications behind their text (css class: image-backdrop, the text is in notification-foreground)",
+      "default": false
+    },
     "notification-group-count": {
       "type": "boolean",
       "description": "Show how many notifications a group has",

@@ -135,6 +135,34 @@ namespace SwayNotificationCenter {
             }
         }
 
+        /** The image of a notification, if it can be loaded, at most this large */
+        public static Gdk.Pixbuf ?load_photo (NotifyParams param, string ?path, int size) {
+            if (path != null) {
+                try {
+                    return new Gdk.Pixbuf.from_file_at_size (uri_to_path (path), size, size);
+                } catch (Error e) {
+                    warning ("%s", e.message);
+                    return null;
+                }
+            }
+            ImageData data = param.image_data.is_initialized ? param.image_data : param.icon_data;
+            if (!data.is_initialized) {
+                return null;
+            }
+            Gdk.Pixbuf pixbuf = new Gdk.Pixbuf.with_unowned_data (data.data,
+                                                                  Gdk.Colorspace.RGB,
+                                                                  data.has_alpha,
+                                                                  data.bits_per_sample,
+                                                                  data.width,
+                                                                  data.height,
+                                                                  data.rowstride,
+                                                                  null);
+            double scale = double.min (1, (double) size / int.max (data.width, data.height));
+            return pixbuf.scale_simple (int.max (1, (int) (data.width * scale)),
+                                        int.max (1, (int) (data.height * scale)),
+                                        Gdk.InterpType.BILINEAR);
+        }
+
         public static void set_image_data (ImageData data,
                                            Gtk.Image img) {
             Gtk.Requisition natural_size;

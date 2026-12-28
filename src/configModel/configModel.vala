@@ -908,6 +908,12 @@ namespace SwayNotificationCenter {
          */
         public bool notification_image_mask { get; set; default = false; }
 
+        /** Set the CSS variable "--image-color" to the main color of the image */
+        public bool notification_image_color { get; set; default = false; }
+
+        /** Also show the image behind the text, as ".image-backdrop" */
+        public bool notification_image_backdrop { get; set; default = false; }
+
         /** Show how many notifications a group has */
         public bool notification_group_count { get; set; default = false; }
 

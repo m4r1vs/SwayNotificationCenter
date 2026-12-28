@@ -72,6 +72,7 @@ app_sources = [
   'dismissableWidget/dismissableWidget.vala',
   'notification/notification.vala',
   'notificationCloseButton/notificationCloseButton.vala',
+  'imageColor/imageColor.vala',
   'imageMask/imageMask.vala',
   'wavyProgress/wavyProgress.vala',
   'notificationGroup/notificationGroup.vala',

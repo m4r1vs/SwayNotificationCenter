@@ -47,6 +47,10 @@ namespace SwayNotificationCenter {
         unowned Gtk.Image img_app_icon;
         [GtkChild]
         unowned Gtk.Picture body_image;
+        [GtkChild]
+        unowned Gtk.Picture image_backdrop;
+        /** Has "--image-color", which the children inherit */
+        private Gtk.CssProvider ?image_color = null;
 
         // Inline Reply
         [GtkChild]
@@ -948,7 +952,39 @@ namespace SwayNotificationCenter {
             build_noti ();
         }
 
+        /** What a theme can use of the image besides the image itself */
+        private void set_photo (bool is_photo, string ?path) {
+            if (image_color != null) {
+                get_style_context ().remove_provider (image_color);
+                image_color = null;
+            }
+            image_backdrop.set_paintable (null);
+            image_backdrop.set_visible (false);
+
+            bool use_color = ConfigModel.instance.notification_image_color;
+            bool use_backdrop = ConfigModel.instance.notification_image_backdrop;
+            if (!is_photo || (!use_color && !use_backdrop)) {
+                return;
+            }
+            Gdk.Pixbuf ?photo = Functions.load_photo (param, path, 512);
+            if (photo == null) {
+                return;
+            }
+            if (use_color) {
+                image_color = new Gtk.CssProvider ();
+                image_color.load_from_string (
+                    "* { --image-color: %s; }".printf (ImageColor.get_hex (photo)));
+                get_style_context ().add_provider (
+                    image_color, Gtk.STYLE_PROVIDER_PRIORITY_USER);
+            }
+            if (use_backdrop) {
+                image_backdrop.set_paintable (Gdk.Texture.for_pixbuf (photo));
+                image_backdrop.set_visible (true);
+            }
+        }
+
         private void set_icon () {
+            set_photo (false, null);
             // Also while the image loads, as that uses the size it has in CSS
             set_css_class ("photo", true);
             img.clear ();
@@ -1008,6 +1044,7 @@ namespace SwayNotificationCenter {
             }
 
             // Set the main image to the provided image
+            string ?photo_path = null;
             if (param.image_data.is_initialized) {
                 Functions.set_image_data (param.image_data, img);
             } else if (param.image_path != null &&
@@ -1016,11 +1053,26 @@ namespace SwayNotificationCenter {
                 Functions.set_image_uri (param.image_path, img,
                                          img_path_exists,
                                          img_path_is_theme_icon);
+                photo_path = param.image_path;
             } else if (param.icon_data.is_initialized) {
                 Functions.set_image_data (param.icon_data, img);
             }
 
+            // Some music players send the cover as the icon. Unlike an icon, it
+            // has no transparency
+            if (img.storage_type == Gtk.ImageType.EMPTY && app_icon_uri != null) {
+                Functions.set_image_uri (app_icon_uri, img, app_icon_exists);
+                if (img.storage_type == Gtk.ImageType.PAINTABLE
+                    && ((Gdk.Texture) img.paintable).get_format () == Gdk.MemoryFormat.R8G8B8) {
+                    photo_path = app_icon_uri;
+                    app_icon_uri = null;
+                } else {
+                    img.clear ();
+                }
+            }
+
             bool is_photo = img.storage_type == Gtk.ImageType.PAINTABLE;
+            set_photo (is_photo, photo_path);
             set_css_class ("photo", is_photo);
             image_mask.masked = is_photo && ConfigModel.instance.notification_image_mask;
 

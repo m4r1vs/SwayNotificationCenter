@@ -173,6 +173,18 @@ config file to be able to detect config errors
 	description: Cut the images of notifications, but not their icons, into the ++
 		shape that is the background of ".image-mask" in CSS
 
+*notification-image-color* ++
+	type: bool ++
+	default: false ++
+	description: Set the CSS variable "--image-color" of notifications with an ++
+		image (css class: photo) to the main color of it
+
+*notification-image-backdrop* ++
+	type: bool ++
+	default: false ++
+	description: Also show the image of notifications behind their text ++
+		(css class: image-backdrop, the text is in notification-foreground)
+
 *notification-group-count* ++
 	type: bool ++
 	default: false ++
